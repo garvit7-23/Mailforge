@@ -1,5 +1,6 @@
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
+import { authOptions } from "@/lib/authOptions";
 
 function safeJsonParse(text) {
   try {
@@ -15,61 +16,79 @@ async function safeJson(res) {
 }
 
 export async function GET() {
-  const session = await getServerSession();
-  if (!session?.user?.email) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  try {
+    const session = await getServerSession(authOptions);
 
-  const dashboardSecret = process.env.MAILFORGE_DASHBOARD_SECRET;
-  const apiUrl = process.env.MAILFORGE_API_URL;
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-  if (!dashboardSecret || !apiUrl) {
+    const dashboardSecret = process.env.MAILFORGE_DASHBOARD_SECRET;
+    const apiUrl = process.env.MAILFORGE_API_URL;
+
+    if (!dashboardSecret || !apiUrl) {
+      return NextResponse.json(
+        { error: "Server env missing: MAILFORGE_API_URL or MAILFORGE_DASHBOARD_SECRET" },
+        { status: 500 }
+      );
+    }
+
+    const res = await fetch(`${apiUrl}/dashboard/projects`, {
+      headers: {
+        "X-DASHBOARD-SECRET": dashboardSecret,
+        "X-USER-EMAIL": session.user.email,
+      },
+      cache: "no-store",
+    });
+
+    const data = await safeJson(res);
+    return NextResponse.json(data, { status: res.status });
+  } catch (err) {
+    console.error("GET /api/projects failed:", err);
     return NextResponse.json(
-      { error: "Server env missing: MAILFORGE_API_URL or MAILFORGE_DASHBOARD_SECRET" },
+      { error: "Fetch crashed", message: err?.message },
       { status: 500 }
     );
   }
-
-  const res = await fetch(`${apiUrl}/dashboard/projects`, {
-    headers: {
-      "X-DASHBOARD-SECRET": dashboardSecret,
-      "X-USER-EMAIL": session.user.email,
-    },
-    cache: "no-store",
-  });
-
-  const data = await safeJson(res);
-  return NextResponse.json(data, { status: res.status });
 }
 
 export async function POST(req) {
-  const session = await getServerSession();
-  if (!session?.user?.email) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  try {
+    const session = await getServerSession(authOptions);
 
-  const dashboardSecret = process.env.MAILFORGE_DASHBOARD_SECRET;
-  const apiUrl = process.env.MAILFORGE_API_URL;
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-  if (!dashboardSecret || !apiUrl) {
+    const dashboardSecret = process.env.MAILFORGE_DASHBOARD_SECRET;
+    const apiUrl = process.env.MAILFORGE_API_URL;
+
+    if (!dashboardSecret || !apiUrl) {
+      return NextResponse.json(
+        { error: "Server env missing: MAILFORGE_API_URL or MAILFORGE_DASHBOARD_SECRET" },
+        { status: 500 }
+      );
+    }
+
+    const body = await req.json();
+
+    const res = await fetch(`${apiUrl}/dashboard/projects`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-DASHBOARD-SECRET": dashboardSecret,
+        "X-USER-EMAIL": session.user.email,
+      },
+      body: JSON.stringify(body),
+    });
+
+    const data = await safeJson(res);
+    return NextResponse.json(data, { status: res.status });
+  } catch (err) {
+    console.error("POST /api/projects failed:", err);
     return NextResponse.json(
-      { error: "Server env missing: MAILFORGE_API_URL or MAILFORGE_DASHBOARD_SECRET" },
+      { error: "Fetch crashed", message: err?.message },
       { status: 500 }
     );
   }
-
-  const body = await req.json();
-
-  const res = await fetch(`${apiUrl}/dashboard/projects`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-DASHBOARD-SECRET": dashboardSecret,
-      "X-USER-EMAIL": session.user.email,
-    },
-    body: JSON.stringify(body),
-  });
-
-  const data = await safeJson(res);
-  return NextResponse.json(data, { status: res.status });
 }
