@@ -32,8 +32,8 @@ export async function GET() {
 
   const res = await fetch(`${apiUrl}/dashboard/projects`, {
     headers: {
-      "X-Dashboard-Secret": dashboardSecret,
-      "X-User-Email": session.user.email,
+      "X-DASHBOARD-SECRET": dashboardSecret,
+      "X-USER-EMAIL": session.user.email,
     },
     cache: "no-store",
   });
@@ -64,8 +64,8 @@ export async function POST(req: Request) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-Dashboard-Secret": dashboardSecret,
-      "X-User-Email": session.user.email,
+      "X-DASHBOARD-SECRET": dashboardSecret,
+      "X-USER-EMAIL": session.user.email,
     },
     body: JSON.stringify(body),
   });
