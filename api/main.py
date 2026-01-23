@@ -3,7 +3,7 @@ from fastapi import FastAPI, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 
-from .db import SessionLocal
+from .db import SessionLocal, Base, engine
 from .models import Project, ApiKey, Email
 from .auth import hash_key, require_project_id
 
@@ -21,9 +21,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from .smtp import send_smtp_email
 app = FastAPI(title="MailForge API")
 
+Base.metadata.create_all(bind=engine)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=[
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
+      "https://mailforgesender.vercel.app"
+    ]
+
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

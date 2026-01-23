@@ -2,7 +2,7 @@ import uuid
 from sqlalchemy import Column, String, Text, DateTime, ForeignKey ,Boolean
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
-from .db import Base
+from app.db import Base
 
 class Project(Base):
     __tablename__ = "projects"
