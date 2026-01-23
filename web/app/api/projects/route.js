@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
-function safeJsonParse(text: string) {
+function safeJsonParse(text) {
   try {
     return text ? JSON.parse(text) : null;
   } catch {
@@ -9,7 +9,7 @@ function safeJsonParse(text: string) {
   }
 }
 
-async function safeJson(res: Response) {
+async function safeJson(res) {
   const text = await res.text();
   return safeJsonParse(text);
 }
@@ -42,7 +42,7 @@ export async function GET() {
   return NextResponse.json(data, { status: res.status });
 }
 
-export async function POST(req: Request) {
+export async function POST(req) {
   const session = await getServerSession();
   if (!session?.user?.email) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
